@@ -1,68 +1,117 @@
 package com.pluralsight;
-
-import java.awt.*;
 import java.util.Scanner;
 
 
 public class BlackJackApp {
-    public static final String SPADES = "\u2660";
-    public static final String CLUBS = "\u2663";
-    public static final String HEARTS = "\u2665";
-    public static final String DIAMONDS = "\u2666";
-
-    // Reset
     public static final String RESET = "\u001B[0m";
-
-    // Bright Colors
-    public static final String BRIGHT_BLACK = "\u001B[90m";
-    public static final String BRIGHT_RED = "\u001B[91m";
-    public static final String BRIGHT_GREEN = "\u001B[92m";
-    public static final String BRIGHT_YELLOW = "\u001B[93m";
+    public static final String DIAMONDS = "\u2666";
     public static final String BRIGHT_BLUE = "\u001B[94m";
-    public static final String BRIGHT_PURPLE = "\u001B[95m";
-    public static final String BRIGHT_CYAN = "\u001B[96m";
-    public static final String BRIGHT_WHITE = "\u001B[97m";
+
+
     public static void main(String[] args) {
 
         //? header
+        System.out.println(
+                "██████╗ ██╗      █████╗  ██████╗██╗  ██╗     ██╗ █████╗  ██████╗██╗  ██╗");
+        System.out.println(
+                "██╔══██╗██║     ██╔══██╗██╔════╝██║ ██╔╝     ██║██╔══██╗██╔════╝██║ ██╔╝");
+        System.out.println(
+                "██████╔╝██║     ███████║██║     █████╔╝      ██║███████║██║     █████╔╝");
+        System.out.println(
+                "██╔══██╗██║     ██╔══██║██║     ██╔═██╗ ██   ██║██╔══██║██║     ██╔═██╗");
+        System.out.println(
+                "██████╔╝███████╗██║  ██║╚██████╗██║  ██╗╚█████╔╝██║  ██║╚██████╗██║  ██╗");
+        System.out.println(
+                "╚═════╝ ╚══════╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝" );
+
 
         System.out.println();
         Scanner cScans = new Scanner(System.in);
 
-        //get my player names
-        System.out.println( DIAMONDS + BRIGHT_BLUE + " Enter player 1 name" + RESET + ": " + DIAMONDS + RESET );
-
+        //get my player's input
+        System.out.print( DIAMONDS + BRIGHT_BLUE + " Enter player 1 name " + RESET + DIAMONDS + RESET + ": " );
         String somePlayer1Name = cScans.nextLine();
 
-        System.out.println("Enter player 2 name: ");
-
+        System.out.print( DIAMONDS + BRIGHT_BLUE + " Enter player 2 name "+ RESET +  DIAMONDS + RESET + ": ");
         String somePlayer2Name = cScans.nextLine();
 
+        // Create player objects
+        Player player1 = new Player(somePlayer1Name);
+        Player player2 = new Player(somePlayer2Name);
 
-        //> Create the deck
+        //> Create the deck and shuffle
         Deck theDeck = new Deck();
         theDeck.shuffle();
 
-        //? Create hands
-        Hand myPlayer1hand = new Hand();
-        Hand myPlayer2hand = new Hand();
-
-        //?Deal 2 cards to each player
-        myPlayer1hand.deal(theDeck.deal());
-        myPlayer2hand.deal(theDeck.deal());
-
-        myPlayer1hand.deal(theDeck.deal());
-        myPlayer2hand.deal(theDeck.deal());
-
-        //Display the Scores
-         int thePlayer1Total = myPlayer1hand.getValue();
-
-         int thePlayer2Total = myPlayer2hand.getValue();
-
         System.out.println();
 
-        System.out.println(somePlayer1Name + "'s Hand:");
+        //? Ask how many cards
+        System.out.print(DIAMONDS + BRIGHT_BLUE + " How many cards should each player receive? " + RESET + DIAMONDS + RESET + " : ");
+        int numberOfCards = cScans.nextInt();
+
+
+        //?Deal 2 cards to each player
+        for (int i = 0; i < numberOfCards; i++) {
+
+            player1.getHand().deal(theDeck.deal());
+            player2.getHand().deal(theDeck.deal());
+
+        }
+        //? Display Player 1 Hand
+        System.out.println();
+        System.out.println(player1.getName() + "'s Hand: ");
+        for (Card card : player1.getHand().getCards()) {
+            card.flip();
+            System.out.println(card.getValue() + " of " + card.getSuit());
+
+        }
+
+        //? Display Player 2 Hand
+        System.out.println();
+        System.out.println(player2.getName() + "'s Hand:");
+
+        for (Card card : player2.getHand().getCards()) {
+
+            card.flip();
+            System.out.println(card.getValue() + " of " + card.getSuit());
+        }
+
+         //* Calculate Scores
+         int thePlayer1Total = player1.getHand().getValue();
+         int thePlayer2Total = player2.getHand().getValue();
+
+         //? Display scores
+
+        System.out.println();
+        System.out.println(player1.getName() + "'s score: " + thePlayer1Total);
+
+        System.out.println(player2.getName() + "'s score: " + thePlayer2Total);
+
+        //! Determine the winner
+        if (thePlayer1Total > 21 && thePlayer2Total > 21 ) {
+            System.out.println("No winner. Both players busted!");
+
+        }
+        else if (thePlayer1Total > 21 ) {
+            System.out.println(player2.getName() + "wins!");
+        }
+        else if (thePlayer2Total > 21) {
+            System.out.println(player1.getName() + "wins!");
+        }
+        else if (thePlayer1Total > thePlayer2Total) {
+            System.out.println(player1.getName() + " wins!");
+        }
+        else if (thePlayer2Total > thePlayer1Total) {
+            System.out.println(player2.getName() + " wins!");
+        }
+        else {
+            System.out.println("It's a tie! ");
+        }
+
+        //? Close my scanner
+        cScans.close();
+        }
 
 
     }
-}
+
